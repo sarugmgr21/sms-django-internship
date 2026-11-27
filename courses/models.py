@@ -49,4 +49,4 @@ class Enrollment(models.Model):
             ]
 
     def __str__(self):
-         return f"{self.student} - {self.course} ({self.status}) "
+         return f"{self.student} - {self.course} ({self.get_status_display()}) "
