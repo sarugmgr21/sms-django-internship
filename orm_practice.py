@@ -103,3 +103,105 @@ def i8():
         Department.objects.annotate(total_credits=Sum("courses__credit_hours"))
         .order_by("name").values_list("name","total_credits")
     )
+
+### Advanced Beginner Queries
+
+def a1():
+    """A1 - Using Q objects: students who are inactive or belong to department MATH."""
+    #OUTPUT: <QuerySet [<Student: Ananya Gurung (CS-2026-004)>, <Student: Kriti Tamang (BBA-2026-003)>, <Student: Saurav Lama (EE-2026-003)>, <Student: Bibek Neupane (MATH-2026-001)>, 
+    #        <Student: Asmita Pandey (MATH-2026-002)>, <Student: Sandesh Ghimire (MATH-2026-003)>, <Student: Nischal Magar (MATH-2026-004)>, <Student: Samiksha Oli (MATH-2026-005)>]>
+    return Student.objects.filter(Q(is_active=False) | Q(department__code="MATH")).distinct()
+
+def a2():
+    """A2 - Using Q with ~ (NOT): active students whose name starts with A and who are not in CS."""
+    #Output : <QuerySet [<Student: Asmita Pandey (MATH-2026-002)>]>
+    return Student.objects.filter(Q(is_active=True) & Q(full_name__istartswith="A") & ~Q(department__code="CS")).distinct()
+
+def a3():
+    """A3 - Using F(): add 1 credit hour to every CS course in a single UPDATE query. Print the number of rows updated, then revert the change."""
+    #OUTPUT: Updated CS courses: 3
+    #        3
+
+    cs_courses = Course.objects.filter(department__code="CS")
+    updated_count = cs_courses.update(credit_hours=F("credit_hours") + 1)
+    print(f"Updated CS courses: {updated_count}")
+
+    #Revert change
+    cs_courses.update(credit_hours=F("credit_hours") - 1)
+    return updated_count
+
+def a4():
+    """A4 - Using F() in annotate(): annotate each course with credits_doubled and order by it descending."""
+    return Course.objects.annotate(credits_doubled=F("credit_hours")*2).order_by("-credits_doubled","code")
+
+def a5():
+    """A5 - Using aggregate(): return count, average, minimum and maximum of credit_hours over all courses."""
+    #Output: {'count': 8, 'average': 3.625, 'minimum': 2, 'maximum': 5}
+    return Course.objects.aggregate(
+        count = Count("credit_hours"),
+        average = Avg("credit_hours"),
+        minimum = Min("credit_hours"),
+        maximum = Max("credit_hours"),
+    )  
+
+def a6():
+    """A6 - Find courses that have more than 3 enrollments."""
+    #Output: <QuerySet [<Course: BBA101 - Principle of Management>, <Course: CS101 - Introduction to Programming>, <Course: MATH102 - Linear Algebra>]>
+    return Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("-enrollment_count", "code")[:3]
+
+def a7():
+    """A7 - Find the top 3 courses by number of enrollments."""
+    #Output: <QuerySet [<Course: BBA101 - Principle of Management>, <Course: CS101 - Introduction to Programming>, <Course: MATH102 - Linear Algebra>]>
+    return Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("-enrollment_count","code")[:3]
+
+def a8():
+    """A8 - Using select_related(): list every student's name with the department name. Prove with count_queries that only 1 query runs."""
+    qs = Student.objects.select_related("department").order_by("full_name")
+    rows = [(s.full_name, s.department.name) for s in qs]
+    return rows
+
+def a9():
+    """A9 - Using prefetch_related(): for every student, print the titles of enrolled courses with at most 3 queries. Prove it."""
+    qs = Student.objects.prefetch_related("enrollments__course").order_by("full_name")
+    result = []
+    for student in qs:
+        titles = [e.course.title for e in student.enrollments.all()]
+        result.append((student.full_name, titles))
+    return result
+
+def a10():
+    """A10 - Reverse ForeignKey queries: from one Department get its students and courses; from one Course get its enrollments; from one Student get its enrollments."""
+    dept = Department.objects.first()
+    course = Course.objects.first()
+    student = Student.objects.first()
+
+    return {
+        "dept_students": dept.students.all() if dept else Department.objects.none(),
+        "dept_courses": dept.courses.all() if dept else Course.objects.none(),
+        "course_enrollments": (
+            course.enrollments.all() if course else Enrollment.objects.none()
+        ),
+        "student_enrollments": (
+            student.enrollments.all() if student else Enrollment.objects.none()
+        ),
+    }
+
+def a11():
+    """A11 - Find students with 2 or more enrollments that are not dropped (hint: Count(..., filter=Q(...)))."""
+    return(
+        Student.objects.annotate(
+            active_learning_count=Count(
+                "enrollments", filter=~Q(enrollments__status=Enrollment.Status.DROPPED)
+            )
+        )
+        .filter(active_learning_count__gte=2)
+        .distinct()
+    )
+
+def a12():
+    """A12 - Using values() and annotate(Avg(...)): average course credit hours per department."""
+    #Output: <QuerySet [{'department__name': 'Business Administration', 'avg_credit_hours': 3.0}, {'department__name': 'Computer Science', 'avg_credit_hours': 4.666666666666667},
+    #        {'department__name': 'Electrical Engineering', 'avg_credit_hours': 3.0}, {'department__name': 'Mathematics', 'avg_credit_hours': 3.0}]>
+    return Course.objects.values("department__name").annotate(
+        avg_credit_hours=Avg("credit_hours")
+    )
