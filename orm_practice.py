@@ -13,7 +13,7 @@ from courses.models import Course, Enrollment
 from departments.models import Department
 from students.models import Student
 
-### BAsic queries (B1 - B8)
+### Basic queries (B1 - B8)
 
 def b1():
     """B1 - Retrieve all students """
@@ -53,6 +53,53 @@ def b7(term="an"):
 
 def b8():
     """B8 - Retrieve the 5 most recently joined students."""
-    #Output: [<Student: Samiksha Oli (MATH-2026-005)>, <Student: Nischal Magar (MATH-2026-004)>, <Student: Sandesh Ghimire (MATH-2026-003)>, 
-    #        <Student: Asmita Pandey (MATH-2026-002)>, <Student: Bibek Neupane (MATH-2026-001)>]
-    return list(Student.objects.order_by("-joined_at")[:5])
+    #Output:['Samiksha Oli', 'Nischal Magar', 'Sandesh Ghimire', 'Asmita Pandey', 'Bibek Neupane']
+    return list(Student.objects.order_by("-joined_at").values_list("full_name",flat=True)[:5])
+
+### Intermediate queries (I1 - I8)
+
+def i1():
+    """I1 - Count the students in each department."""
+    #Output: <QuerySet [('Business Administration', 5), ('Computer Science', 5), ('Electrical Engineering', 5), ('Mathematics', 5)]>
+    return (Department.objects.annotate(student_count=Count("students")).order_by("name").values_list("name","student_count"))
+
+def i2():
+    """I2 - Retrieve all courses belonging to the CS department."""
+    #Output: <QuerySet [<Course: CS101 - Introduction to Programming>, <Course: CS201 - Data Structures and Algorithms>, <Course: CS305 - Database Systems>]>
+    return Course.objects.filter(department__code="CS").order_by("code")
+
+def i3(course_code="EE204"):
+    """I3 - Find all students enrolled in one specific course (choose a course code)."""
+    #Output: <QuerySet [<Student: Dipesh Basnet (EE-2026-001)>, <Student: Saurav Lama (EE-2026-003)>]>
+    return Student.objects.filter(enrollments__course__code=course_code).distinct()
+
+def i4():
+    """I4 - Count the enrollments of every course."""
+    #Output:<QuerySet [('BBA101', 'Principle of Management', 5), ('BBA202', 'Financial Accounting', 2), ('CS101', 'Introduction to Programming', 5),
+    # ('CS201', 'Data Structures and Algorithms', 2), ('CS305', 'Database Systems', 0), ('EE101', 'Circuit Analysis', 4), ('EE204', 'Signals and Systems', 2), ('MATH102', 'Linear Algebra', 5)]>
+    return(
+        Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("code").values_list("code","title","enrollment_count")
+    )
+
+def i5():
+    """I5 - Retrieve students who have no enrollments."""
+    #Output: <QuerySet ['Bikash Adhikari', 'Suman Rai', 'Rashmi Khadka', 'Bibek Neupane']>
+    return Student.objects.filter(enrollments__isnull=True).values_list("full_name",flat=True)
+
+def i6():
+    """I6 - Find students who have at least one completed enrollment, without duplicates."""
+    return Student.objects.filter(enrollments__status=Enrollment.Status.COMPLETED).distinct()
+
+def i7():
+    """I7 - Retrieve departments that have no courses."""
+    #Output: <QuerySet []> -> because every department in my database currently has at least one course 
+    #        (courses__isnull=True only matches departments with zero related Course rows).
+    return Department.objects.filter(courses__isnull=True)
+
+def i8():
+    """I8 - Calculate the total credit hours offered by each department."""
+    #Output:<QuerySet [('Business Administration', 6), ('Computer Science', 11), ('Electrical Engineering', 6), ('Mathematics', 3)]>
+    return (
+        Department.objects.annotate(total_credits=Sum("courses__credit_hours"))
+        .order_by("name").values_list("name","total_credits")
+    )
