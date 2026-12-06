@@ -124,3 +124,42 @@ A Django web application for managing academic departments, students, courses, a
 * **Department Deletion Protection(`PROTECT`):** Attempting to delete a department that has assigned students is refused by Django Admin, which displays the protected `Student` records preventing deletion(`on_delete = models.PROTECT`)
 
 ![Protected department deletion error in Django Admin](docs/screenshots/protected-department-delete.png)
+
+
+## Responsive Layout Testing
+
+Tested layout responsiveness across mobile, tablet, and desktop viewports using browser DevTools Device Toolbar.
+
+### 375px - Mobile View
+
+Verified that the page renders without horizontal overflow, the mobile sidebar toggles cleanly, and the table scrolls horizontally (`overflow-x-auto`) to reveal all columns.
+
+**Initial View**
+
+![375px Initial View](docs/screenshots/layout-375px-front.png)
+
+**Table Scrolled Horizontally**
+
+![375px Table Scrolled Horizontally](docs/screenshots/layout-375px-scrolled.png)
+
+---
+
+### 768px - Tablet View 
+
+Verified tablet spacing, navigation layout, and horizontal table scrolling across columns.
+
+**Initial View**
+
+![768px Initial View](docs/screenshots/layout-768px-front.png)
+
+**Table Scrolled Horizontally**
+
+![768px Table Scrolled Horizontally](docs/screenshots/layout-768px-scrolled.png)
+
+---
+
+### 1280px - Desktop View
+
+Verified the full desktop layout with expanded navigation and all table columns visible without scrolling.
+
+![1280px Desktop View](docs/screenshots/layout-1280px.png)
