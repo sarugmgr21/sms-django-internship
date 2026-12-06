@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student }} | Student Management System{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl">
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold text-slate-900">{{ student }}</h1>
+    <div class="space-x-2">
+      <a
+        href="{% url 'students:update' student.pk %}"
+        class="px-3 py-1.5 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+      >
+        Edit
+      </a>
+      <a
+        href="{% url 'students:list' %}"
+        class="px-3 py-1.5 rounded border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
+      >
+        Back to List
+      </a>
+    </div>
+  </div>
+
+  <div class="bg-white p-6 rounded-lg border border-slate-200 space-y-3 text-sm">
+    <div>
+      <span class="font-semibold text-slate-600">Email:</span>
+      <span class="ml-2 text-slate-900">{{ student.email }}</span>
+    </div>
+    <div>
+      <span class="font-semibold text-slate-600">Department:</span>
+      <span class="ml-2 text-slate-900">{{ student.department }}</span>
+    </div>
+    <div>
+      <span class="font-semibold text-slate-600">Status:</span>
+      {% if student.is_active %}
+        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-800">Active</span>
+      {% else %}
+        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-amber-100 text-amber-800">Inactive</span>
+      {% endif %}
+    </div>
+
+    <div class="pt-4 border-t border-slate-100">
+      <h2 class="font-semibold text-slate-800 mb-2">Enrolled Courses</h2>
+      <ul class="list-disc list-inside space-y-1 text-slate-700">
+        {% for course in student.courses.all %}
+          <li>{{ course }}</li>
+        {% empty %}
+          <li class="list-none text-slate-500">No courses assigned.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}

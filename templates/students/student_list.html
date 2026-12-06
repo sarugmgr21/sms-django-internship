@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Students | Student Management System{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">Students</h1>
+  <a
+    href="{% url 'students:create' %}"
+    class="px-4 py-2 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+  >
+    Add Student
+  </a>
+</div>
+
+<div class="overflow-x-auto bg-white shadow rounded-lg">
+  <table class="min-w-full divide-y divide-slate-200 text-sm">
+    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+      <tr>
+        <th class="px-4 py-3">Name</th>
+        <th class="px-4 py-3">Email</th>
+        <th class="px-4 py-3">Department</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for student in students %}
+        <tr class="table-row-hover">
+          <td class="px-4 py-3 font-medium text-slate-900">
+            <a href="{% url 'students:detail' student.pk %}" class="hover:underline">
+              {{ student }}
+            </a>
+          </td>
+          <td class="px-4 py-3 text-slate-600">{{ student.email }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ student.department }}</td>
+          <td class="px-4 py-3">
+            {% if student.is_active %}
+              <span class="px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-800">Active</span>
+            {% else %}
+              <span class="px-2 py-0.5 text-xs rounded bg-amber-100 text-amber-800">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right space-x-3">
+            <a href="{% url 'students:detail' student.pk %}" class="text-slate-700 hover:underline">
+              View
+            </a>
+            <a href="{% url 'students:update' student.pk %}" class="text-blue-600 hover:underline">
+              Edit
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+            No students enrolled yet.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

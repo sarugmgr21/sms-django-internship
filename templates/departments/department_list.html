@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Departments | Student Management System{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold text-slate-900">Departments</h1>
+  <a
+    href="{% url 'departments:create' %}"
+    class="px-4 py-2 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+  >
+    Add Department
+  </a>
+</div>
+
+<div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+  <table class="min-w-full divide-y divide-slate-200 text-sm">
+    <thead class="bg-slate-50 text-left text-xs font-semibold uppercase text-slate-500">
+      <tr>
+        <th class="px-4 py-3">Name</th>
+        <th class="px-4 py-3">Code</th>
+        <th class="px-4 py-3">Status</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-slate-200">
+      {% for dept in departments %}
+        <tr class="table-row-hover">
+          <td class="px-4 py-3 font-medium text-slate-900">{{ dept.name }}</td>
+          <td class="px-4 py-3 text-slate-600">{{ dept.code }}</td>
+          <td class="px-4 py-3">
+            {% if dept.is_active %}
+              <span class="px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-800">Active</span>
+            {% else %}
+              <span class="px-2 py-0.5 text-xs rounded bg-slate-100 text-slate-600">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="px-4 py-3 text-right">
+            <a
+              href="{% url 'departments:update' dept.pk %}"
+              class="text-blue-600 hover:underline font-medium"
+            >
+              Edit
+            </a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="4" class="px-4 py-8 text-center text-slate-500">
+            No departments found.
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
