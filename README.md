@@ -163,3 +163,94 @@ Verified tablet spacing, navigation layout, and horizontal table scrolling acros
 Verified the full desktop layout with expanded navigation and all table columns visible without scrolling.
 
 ![1280px Desktop View](docs/screenshots/layout-1280px.png)
+
+### Observed Terminal Output (`DEBUG = False`)
+
+```powershell
+python manage.py shell
+>>> from django.templatetags.static import static 
+>>> static("css/cusutom.css")
+>>> exit()
+```
+
+```text
+'/static/css/custom.77873b8f93f5.css'
+```
+
+#### 1. Static File Served (`200 OK`)
+
+```powershell
+curl.exe -I http://127.0.0.1:8000/static/admin/css/base.css
+```
+
+```text
+HTTP/1.1 200 OK
+Date: Tue, 08 Dec 2026 12:14:47 GMT
+Server: WSGIServer/0.2 CPython/3.13.14
+Content-Type: text/css; charset="utf-8"
+Cache-Control: max-age=60, public
+Access-Control-Allow-Origin: *
+Vary: Accept-Encoding
+Last-Modified: Tue, 08 Dec 2026 12:06:54 GMT
+ETag: "6b17a202-5668"
+Content-Length: 4950
+Content-Encoding: gzip
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+```
+
+#### 2. Gzip Compression Enabled (`Content-Encoding: gzip`)
+
+```powershell
+curl.exe -I -H "Accept-Encoding: gzip" http://127.0.0.1:8000/static/admin/css/base.css
+```
+
+```text 
+HTTP/1.1 200 OK
+Date: Tue, 08 Dec 2026 12:14:47 GMT
+Server: WSGIServer/0.2 CPython/3.13.14
+Content-Type: text/css; charset="utf-8"
+Cache-Control: max-age=60, public
+Access-Control-Allow-Origin: *
+Vary: Accept-Encoding
+Last-Modified: Tue, 08 Dec 2026 12:06:54 GMT
+ETag: "6b17a202-5668"
+Content-Length: 4950
+Content-Encoding: gzip
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+```
+
+#### 3. Media Blocked When `DEBUG = False` (`404 Not Found`)
+
+```powershell
+curl.exe -I http://127.0.0.1:8000/media/students/download_2.jpg
+```
+
+```text
+HTTP/1.1 404 Not Found
+Date: Tue, 08 Dec 2026 12:14:55 GMT
+Server: WSGIServer/0.2 CPython/3.13.14
+Content-Type: text/html; charset=utf-8
+X-Frame-Options: DENY
+Content-Length: 179
+X-Content-Type-Options: nosniff
+Referrer-Policy: same-origin
+Cross-Origin-Opener-Policy: same-origin
+```
+
+### `/admin/` Behaviour & How to Run It
+
+- **Why `/admin/` returned a `500` error with `DEBUG = False`:**
+
+`STORAGES["staticfiles"]["BACKEND"]` is set to `whitenoise.storage.CompressedManifestStaticFilesStorage`, which requires every `{% static ... %}` tag to resolve to a file in `staticfiles.json`. A `django-jazzmin` template passes `'vendor/bootswatch'` (a directory path rather than a file), triggering `ValueError: Missing staticfiles manifest entry for 'vendor/bootswatch'`.
+
+- **Running `/admin/` in normal development (`DEBUG = True`):**
+
+Set `DEBUG = True` in `config/settings.py` and run `python manage.py runserver`.
+
+- **Running `/admin/` with `DEBUG = False` when needed:**
+
+Temporarily switch `STORAGES["staticfiles"]["BACKEND"]` to `"whitenoise.storage.CompressedStaticFilesStorage"`, run `python manage.py collectstatic --noinput`, and restart `python manage.py runserver`. Switch back to `"whitenoise.storage.CompressedManifestStaticFilesStorage"` and re-run `python manage.py collectstatic --noinput` afterwards to keep manifest storage active.
