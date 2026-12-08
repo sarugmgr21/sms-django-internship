@@ -28,9 +28,25 @@
       {% for student in students %}
         <tr class="table-row-hover">
           <td class="px-4 py-3 font-medium text-slate-900">
-            <a href="{% url 'students:detail' student.pk %}" class="hover:underline">
-              {{ student }}
-            </a>
+            <div class="flex items-center gap-3">
+              {% if student.profile_image %}
+                <img
+                  src="{{ student.profile_image.url }}"
+                  alt="{{ student.full_name|default:student }}"
+                  class="h-10 w-10 rounded-full object-cover shrink-0"
+                >
+              {% else %}
+                <div
+                  class="flex h-10 w-10 items-center justify-center rounded-full bg-indigo-100
+                         font-semibold text-indigo-700 shrink-0"
+                >
+                  {{ student.full_name|default:student|stringformat:"s"|first|upper }}
+                </div>
+              {% endif %}
+              <a href="{% url 'students:detail' student.pk %}" class="hover:underline">
+                {{ student }}
+              </a>
+            </div>
           </td>
           <td class="px-4 py-3 text-slate-600">{{ student.email }}</td>
           <td class="px-4 py-3 text-slate-600">{{ student.department }}</td>

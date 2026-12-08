@@ -4,6 +4,24 @@
 
 {% block content %}
 <div class="max-w-2xl">
+  <div class="flex items-center gap-4">
+    {% if student.profile_image %}
+    <img
+      src="{{ student.profile_image.url }}"
+      alt="{{ student.full_name|default:student }}"
+      class="h-24 w-24 rounded-full object-cover shrink-0"
+    >
+    {% else %}
+    <div
+      class="flex h-24 w-24 items-center justify-center rounded-full bg-indigo-100
+             text-2xl font-semibold text-indigo-700 shrink-0">
+      {{ student.full_name|default:student|stringformat:"s"|first|upper }}
+    </div>
+    {% endif %}
+    <div>
+      <h1 class="text-2xl font-bold text-slate-900">{{ student }}</h1>
+    </div>
+  </div>
   <div class="flex items-center justify-between mb-6">
     <h1 class="text-2xl font-bold text-slate-900">{{ student }}</h1>
     <div class="space-x-2">
