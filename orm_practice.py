@@ -42,7 +42,7 @@ def b6(roll_number="CS-2026-001"):
     try:
         return Student.objects.get(roll_number = roll_number)
     except Student.DoesNotExist:
-        return f"No Student foind with roll number '{roll_number}'."
+        return f"No Student found with roll number '{roll_number}'."
 
 def b7(term="an"):
     """B7 - Find students whose full name contains an (case-insensitive)."""
@@ -118,6 +118,7 @@ def a2():
     return Student.objects.filter(Q(is_active=True) & Q(full_name__istartswith="A") & ~Q(department__code="CS")).distinct()
 
 def a3():
+    
     """A3 - Using F(): add 1 credit hour to every CS course in a single UPDATE query. Print the number of rows updated, then revert the change."""
     #OUTPUT: Updated CS courses: 3
     #        3
@@ -146,8 +147,12 @@ def a5():
 
 def a6():
     """A6 - Find courses that have more than 3 enrollments."""
-    #Output: <QuerySet [<Course: BBA101 - Principle of Management>, <Course: CS101 - Introduction to Programming>, <Course: MATH102 - Linear Algebra>]>
-    return Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("-enrollment_count", "code")[:3]
+    # Output: <QuerySet [<Course: BBA101 - Principle of Management>, <Course: CS101 - Introduction to Programming>, <Course: MATH102 - Linear Algebra>, <Course: EE101 - Circuit Analysis>]>
+    return (
+        Course.objects.annotate(enrollment_count=Count("enrollments"))
+        .filter(enrollment_count__gt=3)
+        .order_by("-enrollment_count", "code")
+    )
 
 def a7():
     """A7 - Find the top 3 courses by number of enrollments."""
@@ -156,17 +161,28 @@ def a7():
 
 def a8():
     """A8 - Using select_related(): list every student's name with the department name. Prove with count_queries that only 1 query runs."""
-    qs = Student.objects.select_related("department").order_by("full_name")
-    rows = [(s.full_name, s.department.name) for s in qs]
+    with CaptureQueriesContext(connection) as ctx:
+        qs = Student.objects.select_related("department").order_by("full_name")
+        rows = [(s.full_name, s.department.name) for s in qs]
+    query_count = len(ctx.captured_queries)
+    print(f"A8 query count: {query_count}")
+    assert query_count == 1, f"Expected 1 query, got {query_count}"
     return rows
 
 def a9():
     """A9 - Using prefetch_related(): for every student, print the titles of enrolled courses with at most 3 queries. Prove it."""
-    qs = Student.objects.prefetch_related("enrollments__course").order_by("full_name")
-    result = []
-    for student in qs:
-        titles = [e.course.title for e in student.enrollments.all()]
-        result.append((student.full_name, titles))
+    with CaptureQueriesContext(connection) as ctx:
+        qs = Student.objects.prefetch_related("enrollments__course").order_by(
+            "full_name"
+        )
+        result = []
+        for student in qs:
+            titles = [e.course.title for e in student.enrollments.all()]
+            result.append((student.full_name, titles))
+            print(f"{student.full_name}: {titles}")
+    query_count = len(ctx.captured_queries)
+    print(f"A9 query count: {query_count}")
+    assert query_count <= 3, f"Expected <= 3 queries, got {query_count}"
     return result
 
 def a10():
@@ -176,7 +192,7 @@ def a10():
     student = Student.objects.first()
 
     return {
-        "dept_students": dept.students.all() if dept else Department.objects.none(),
+        "dept_students": dept.students.all() if dept else Student.objects.none(),
         "dept_courses": dept.courses.all() if dept else Course.objects.none(),
         "course_enrollments": (
             course.enrollments.all() if course else Enrollment.objects.none()
