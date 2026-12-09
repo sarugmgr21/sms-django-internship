@@ -1,73 +1,98 @@
 {% extends "base.html" %}
-
-{% block title %}{{ student }} | Student Management System{% endblock %}
-
+{% block title %}{{ student.full_name }}{% endblock %}
 {% block content %}
-<div class="max-w-2xl">
-  <div class="flex items-center gap-4">
-    {% if student.profile_image %}
-    <img
-      src="{{ student.profile_image.url }}"
-      alt="{{ student.full_name|default:student }}"
-      class="h-24 w-24 rounded-full object-cover shrink-0"
-    >
-    {% else %}
-    <div
-      class="flex h-24 w-24 items-center justify-center rounded-full bg-indigo-100
-             text-2xl font-semibold text-indigo-700 shrink-0">
-      {{ student.full_name|default:student|stringformat:"s"|first|upper }}
-    </div>
-    {% endif %}
-    <div>
-      <h1 class="text-2xl font-bold text-slate-900">{{ student }}</h1>
-    </div>
-  </div>
-  <div class="flex items-center justify-between mb-6">
-    <h1 class="text-2xl font-bold text-slate-900">{{ student }}</h1>
-    <div class="space-x-2">
-      <a
-        href="{% url 'students:update' student.pk %}"
-        class="px-3 py-1.5 rounded bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
-      >
-        Edit
-      </a>
-      <a
-        href="{% url 'students:list' %}"
-        class="px-3 py-1.5 rounded border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50"
-      >
-        Back to List
-      </a>
-    </div>
-  </div>
+<style>
+  .detail-wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 18px; }
+  .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; background: #fff; }
+  .header-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .profile-row { display: flex; align-items: center; gap: 14px; }
+  .large-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; font-size: 24px; font-weight: 700; }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
+  th { background: #f8fafc; }
+  .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #1e293b; }
+  .status-enrolled { background: #dbeafe; color: #1d4ed8; }
+  .status-completed { background: #dcfce7; color: #166534; }
+  .status-dropped { background: #fee2e2; color: #b91c1c; }
+</style>
 
-  <div class="bg-white p-6 rounded-lg border border-slate-200 space-y-3 text-sm">
-    <div>
-      <span class="font-semibold text-slate-600">Email:</span>
-      <span class="ml-2 text-slate-900">{{ student.email }}</span>
-    </div>
-    <div>
-      <span class="font-semibold text-slate-600">Department:</span>
-      <span class="ml-2 text-slate-900">{{ student.department }}</span>
-    </div>
-    <div>
-      <span class="font-semibold text-slate-600">Status:</span>
-      {% if student.is_active %}
-        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-emerald-100 text-emerald-800">Active</span>
+<div class="detail-wrap">
+  <div class="card header-row">
+    <div class="profile-row">
+      {% if student.profile_image %}
+        <img src="{{ student.profile_image.url }}" alt="{{ student.full_name }}" class="large-avatar">
       {% else %}
-        <span class="ml-2 px-2 py-0.5 text-xs rounded bg-amber-100 text-amber-800">Inactive</span>
+        <div class="large-avatar">{{ student.full_name|slice:":2"|upper }}</div>
       {% endif %}
+      <div>
+        <h1>{{ student.full_name }}</h1>
+        <p>{{ student.roll_number }} &middot; {{ student.department.name }}</p>
+      </div>
     </div>
-
-    <div class="pt-4 border-t border-slate-100">
-      <h2 class="font-semibold text-slate-800 mb-2">Enrolled Courses</h2>
-      <ul class="list-disc list-inside space-y-1 text-slate-700">
-        {% for course in student.courses.all %}
-          <li>{{ course }}</li>
-        {% empty %}
-          <li class="list-none text-slate-500">No courses assigned.</li>
-        {% endfor %}
-      </ul>
+    <div>
+      <a href="{% url 'students:update' student.pk %}">Edit</a> |
+      <a href="{% url 'students:list' %}">Back to list</a>
     </div>
   </div>
+
+  <section class="card">
+    <h2>Personal Information</h2>
+    <div class="info-grid">
+      <p><strong>Full Name:</strong> {{ student.full_name }}</p>
+      <p><strong>Email:</strong> {{ student.email }}</p>
+      <p><strong>Roll Number:</strong> {{ student.roll_number }}</p>
+      <p><strong>Date of Birth:</strong> {{ student.date_of_birth|date:"Y-m-d" }}</p>
+      <p><strong>Phone:</strong> {{ student.phone|default:"-" }}</p>
+      <p><strong>Joined Date:</strong> {{ student.joined_at|date:"Y-m-d" }}</p>
+      <p><strong>Status:</strong> {% if student.is_active %}Active{% else %}Inactive{% endif %}</p>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Department Details</h2>
+    <p><strong>Name:</strong> {{ student.department.name }}</p>
+    <p><strong>Code:</strong> {{ student.department.code }}</p>
+    <p><strong>Description:</strong> {{ student.department.description|default:"No description provided." }}</p>
+    <a href="{% url 'students:list' %}?department={{ student.department.pk }}">
+      View students in {{ student.department.name }}
+    </a>
+  </section>
+
+  <section class="card">
+    <h2>Enrolled Courses</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Title</th>
+          <th>Credit Hours</th>
+          <th>Enrollment Date</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for enrollment in enrollments %}
+          <tr>
+            <td>{{ enrollment.course.code }}</td>
+            <td>{{ enrollment.course.title }}</td>
+            <td>{{ enrollment.course.credit_hours }}</td>
+            <td>{{ enrollment.enrollment_date|date:"Y-m-d" }}</td>
+            <td>
+              {% with status_val=enrollment.status|lower %}
+                <span class="status-badge {% if status_val == 'enrolled' %}status-enrolled{% elif status_val == 'completed' %}status-completed{% elif status_val == 'dropped' %}status-dropped{% endif %}">
+                  {{ enrollment.get_status_display|default:enrollment.status }}
+                </span>
+              {% endwith %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5">No enrolled courses found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
 </div>
 {% endblock %}
