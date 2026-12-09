@@ -96,21 +96,27 @@ A Django web application for managing academic departments, students, courses, a
 ## Customized Admin Screenshots
 
 - **Jazzmin Login Page:** Customized Django Admin login screen themed with Jazzmin.
+
 ![Django Jazzmin login page](docs/screenshots/login.png)
 
 - **Jazzmin Admin Dashboard:** Customized navigation, site title, and app organization.
+
 ![Django Jazzmin admin dashboard](docs/screenshots/dashboard.png)
 
 - **Departments Management:** List display, search, and department records.
+
 ![Department list in Django Admin](docs/screenshots/departments.png)
 
 - **Students Management:** List display, filters, search, and profile image handling.
+
 ![Students list in Django Admin](docs/screenshots/students.png)
 
 - **Courses Management:** Course listings grouped by department and credit hours.
+
 ![Courses list in Django Admin](docs/screenshots/courses.png)
 
 - **Enrollments Management:** Student-course join records with status tracking.
+
 ![Enrollments list in Django Admin](docs/screenshots/enrollments.png)
 
 
@@ -164,12 +170,12 @@ Verified the full desktop layout with expanded navigation and all table columns 
 
 ![1280px Desktop View](docs/screenshots/layout-1280px.png)
 
-### Observed Terminal Output (`DEBUG = False`)
+### WhiteNoise Verification (`DEBUG = False`)
 
 ```powershell
 python manage.py shell
 >>> from django.templatetags.static import static 
->>> static("css/cusutom.css")
+>>> static("css/custom.css")
 >>> exit()
 ```
 
@@ -240,6 +246,7 @@ X-Content-Type-Options: nosniff
 Referrer-Policy: same-origin
 Cross-Origin-Opener-Policy: same-origin
 ```
+> **Note:** `DEBUG` was temporarily set to `False` (with `ALLOWED_HOSTS = ["127.0.0.1","localhost"]`) for these WhiteNoise checks and restored to `True` afterward.
 
 ### `/admin/` Behaviour & How to Run It
 
@@ -254,3 +261,67 @@ Set `DEBUG = True` in `config/settings.py` and run `python manage.py runserver`.
 - **Running `/admin/` with `DEBUG = False` when needed:**
 
 Temporarily switch `STORAGES["staticfiles"]["BACKEND"]` to `"whitenoise.storage.CompressedStaticFilesStorage"`, run `python manage.py collectstatic --noinput`, and restart `python manage.py runserver`. Switch back to `"whitenoise.storage.CompressedManifestStaticFilesStorage"` and re-run `python manage.py collectstatic --noinput` afterwards to keep manifest storage active.
+
+---
+
+### Static Files vs Media Files
+
+* **Static Files** (`STATIC_URL`,`STATICFILES_DIRS`, `STATIC_ROOT`) are project/app assets (CSS, Javascript, images) collected into `STATIC_ROOT` via `collectstatic` and served by Whitenoise wiith compression and content-hashed filenames (`whitenoise.storage.CompressedManifestStaticFilesStorage`)
+* **Media Files** (`MEDIA_URL`, `MEDIA_ROOT`) are runtime user uploads (such as student profile images under `media/students/`). In local development they are served via `static()` when `DEBUG = True`; WhiteNoise is not used for media files and doesnot serve them when `DEBUG=False`.
+
+---
+
+### Page & Form Screenshots 
+
+#### Student List (`/students/`)
+
+- Displays total matching student card, search/department/status filters, responsive student table with profile image or initials fallback, and empty-state handling.
+
+![Student List](docs/screenshots/week2_student_list.png)
+
+---
+
+#### Student Detail (`/students/<pk>`)
+
+- Displays student profile photo or initials fallback, personal information, department details, and enrolled courses using numeric primary keys (`pk`).
+
+![Student Detail](docs/screenshots/week2_student_detail.png)
+
+---
+
+#### Department List (`/departments/`)
+
+- Responsive grid showing departments with annotated student and course counts.
+
+![Department List](docs/screenshots/week2_department_list.png)
+
+---
+
+#### Course List (`/courses/`)
+
+- Lists courses with department details and annotated enrollment counts.
+
+![Course List](docs/screenshots/week2_course_list.png)
+
+---
+
+#### Department Create (`/departments/create/`)
+
+- Custom HTML form for creating a department with required-field checks, case insensitive duplicate prevention (`__iexact`), preservation of prior values/errors on invalid `POST`, and redirect to `departments:list` on valid submission.
+
+![Department Create](docs/screenshots/week2_department_create.png)
+
+![Department Form Validation](docs/screenshots/week2_department_form_validation.png)
+
+---
+
+#### Student Create and Edit (`/students/create/` and `/students/<pk>/edit`)
+
+- `ModelForm` views for creating and updating students with `multipart/form-data` uploads (`request.FILES`) for `profile_image`.
+- Validates required fields and unique `email`/`roll_number`, renders field errors via `includes/form_field.html`, normalizes `email` lowercase, rejects non-past dates of birth and non-digit phones (allowing leading `+`), and saves valid image uploads to `media/students/`.
+
+![Student Create](docs/screenshots/week2_student_create.png)
+
+![Student Edit](docs/screenshots/week2_student_edit.png)
+
+![Student Form Validation](docs/screenshots/week2_student_form_validation.png)
