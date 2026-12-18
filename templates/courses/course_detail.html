@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ course.code }} - {{ course.title }}{% endblock %}
+{% block content %}
+<div class="mx-auto max-w-5xl">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <p class="text-sm text-slate-500">
+        {{ course.code }} · {{ course.department.name }} · {{ course.credit_hours }} credits
+      </p>
+      <h1 class="text-2xl font-bold text-slate-900">{{ course.title }}</h1>
+    </div>
+    <div class="flex gap-2">
+      <a href="{% url 'courses:update' course.pk %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Edit
+      </a>
+      <a href="{% url 'courses:delete' course.pk %}" class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+        Delete
+      </a>
+      <a href="{% url 'courses:list' %}" class="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Back
+      </a>
+    </div>
+  </div>
+
+  {% if course.description %}
+    <div class="mb-6 rounded-xl border border-slate-200 bg-white p-5 text-sm text-slate-700 shadow">
+      {{ course.description|linebreaks }}
+    </div>
+  {% endif %}
+
+  <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white shadow">
+    <div class="flex items-center justify-between border-b border-slate-200 px-4 py-3">
+      <h2 class="font-semibold text-slate-800">Enrolled Students ({{ enrollments|length }})</h2>
+      <a href="{% url 'courses:enrollment_create' %}" class="text-sm font-medium text-indigo-600 hover:underline">
+        + Add Enrollment
+      </a>
+    </div>
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-left text-slate-600">
+        <tr>
+          <th class="px-4 py-3 font-semibold">Student</th>
+          <th class="px-4 py-3 font-semibold">Roll Number</th>
+          <th class="px-4 py-3 font-semibold">Status</th>
+          <th class="px-4 py-3 font-semibold">Enrolled At</th>
+          <th class="px-4 py-3 text-right font-semibold">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for enrollment in enrollments %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-4 py-3 font-medium text-slate-900">{{ enrollment.student.full_name }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ enrollment.student.roll_number }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ enrollment.get_status_display }}</td>
+            <td class="px-4 py-3 text-slate-700">{{ enrollment.enrolled_at|date:"Y-m-d" }}</td>
+            <td class="whitespace-nowrap px-4 py-3 text-right space-x-3">
+              <a href="{% url 'courses:enrollment_update' enrollment.pk %}" class="text-slate-700 hover:underline">Edit</a>
+              <a href="{% url 'courses:enrollment_delete' enrollment.pk %}" class="text-red-600 hover:underline">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="5" class="px-4 py-8 text-center text-slate-500">
+              No students enrolled in this course yet.
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
