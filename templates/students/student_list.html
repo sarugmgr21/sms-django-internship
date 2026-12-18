@@ -5,16 +5,16 @@
   .page-wrap { max-width: 1100px; margin: 0 auto; }
   .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 12px; flex-wrap: wrap; }
 
-  /* Blue Buttons */
+  /* Primary Buttons (matched to Add Course indigo-violet) */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 8px 16px;
-    border: 1px solid #2563eb;
-    border-radius: 6px;
+    border: 1px solid #4f46e5;
+    border-radius: 8px;
     text-decoration: none;
-    background: #2563eb;
+    background: #4f46e5;
     color: #fff;
     font-size: 14px;
     font-weight: 500;
@@ -22,14 +22,14 @@
     white-space: nowrap;
   }
   .btn:hover {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+    background: #4338ca;
+    border-color: #4338ca;
   }
 
-  /* Single-line Search/Filter Bar */
+  /* Responsive Search/Filter/Sort Bar */
   .filter-bar {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
@@ -41,7 +41,7 @@
   }
   .filter-bar input,
   .filter-bar select {
-    flex: 1;
+    flex: 1 1 160px;
     min-width: 0;
     height: 38px;
     padding: 0 12px;
@@ -52,23 +52,23 @@
     background-color: #fff;
   }
   .filter-bar input {
-    flex: 1.5;
+    flex: 2 1 220px;
   }
   .btn-search {
     height: 38px;
     padding: 0 18px;
-    background: #2563eb;
+    background: #4f46e5;
     color: #fff;
-    border: 1px solid #2563eb;
-    border-radius: 6px;
+    border: 1px solid #4f46e5;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
     cursor: pointer;
     white-space: nowrap;
   }
   .btn-search:hover {
-    background: #1d4ed8;
-    border-color: #1d4ed8;
+    background: #4338ca;
+    border-color: #4338ca;
   }
 
   /* Gray Reset Button */
@@ -78,17 +78,17 @@
     justify-content: center;
     height: 38px;
     padding: 0 18px;
-    background: #e2e8f0;
-    color: #334155;
-    border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
     font-size: 14px;
     font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
   }
   .btn-reset:hover {
-    background: #cbd5e1;
+    background: #e2e8f0;
   }
 
   .page-header h1 {
@@ -107,12 +107,31 @@
   .table-wrap { overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
-  th { background: #f1f5f9; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+
+  .sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: #0f172a;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .sort-icon {
+    width: 20px;
+    height: 18px;
+    color: #2563eb;
+    flex-shrink: 0;
+  }
+  .sort-link:hover .sort-icon {
+    color: #1d4ed8;
+  }
+
   .avatar-box { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; font-weight: 600; }
   .badge-active { padding: 2px 8px; border-radius: 999px; background: #dcfce7; color: #166534; font-size: 12px; }
   .badge-inactive { padding: 2px 8px; border-radius: 999px; background: #f1f5f9; color: #475569; font-size: 12px; }
 
-  /* Blue Action Links */
+  /* Action Links */
   .action-link {
     color: #2563eb;
     font-weight: 500;
@@ -121,6 +140,26 @@
   }
   .action-link:hover {
     color: #1d4ed8;
+    text-decoration: underline;
+  }
+  .action-edit {
+    color: #0f172a;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .action-edit:hover {
+    color: #334155;
+    text-decoration: underline;
+  }
+  .action-delete {
+    color: #dc2626;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .action-delete:hover {
+    color: #b91c1c;
     text-decoration: underline;
   }
   .action-sep {
@@ -142,6 +181,7 @@
     {{ form.q }}
     {{ form.department }}
     {{ form.status }}
+    {{ form.sort }}
     <button type="submit" class="btn-search">Search</button>
     <a href="{% url 'students:list' %}" class="btn-reset">Reset</a>
   </form>
@@ -151,9 +191,39 @@
       <thead>
         <tr>
           <th>Profile</th>
-          <th>Full Name</th>
+          <th>
+            <a href="?{{ filter_querystring }}sort={% if sort == 'name' %}-name{% else %}name{% endif %}" class="sort-link">
+              <span>Full Name</span>
+              <svg class="sort-icon" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+                {% if sort == '-name' %}
+                  <path d="M5 17V3M5 3L2 6M5 3L8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
+                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
+                {% else %}
+                  <path d="M5 3V17M5 17L2 14M5 17L8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
+                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
+                {% endif %}
+              </svg>
+            </a>
+          </th>
           <th>Email</th>
-          <th>Roll Number</th>
+          <th>
+            <a href="?{{ filter_querystring }}sort={% if sort == 'roll' %}-roll{% else %}roll{% endif %}" class="sort-link">
+              <span>Roll Number</span>
+              <svg class="sort-icon" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+                {% if sort == '-roll' %}
+                  <path d="M5 17V3M5 3L2 6M5 3L8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
+                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
+                {% else %}
+                  <path d="M5 3V17M5 17L2 14M5 17L8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
+                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
+                {% endif %}
+              </svg>
+            </a>
+          </th>
           <th>Department</th>
           <th>Status</th>
           <th>Actions</th>
@@ -183,7 +253,9 @@
             <td>
               <a href="{% url 'students:detail' student.pk %}" class="action-link">View Details</a>
               <span class="action-sep">|</span>
-              <a href="{% url 'students:update' student.pk %}" class="action-link">Edit</a>
+              <a href="{% url 'students:update' student.pk %}" class="action-edit">Edit</a>
+              <span class="action-sep">|</span>
+              <a href="{% url 'students:delete' student.pk %}" class="action-delete">Delete</a>
             </td>
           </tr>
         {% empty %}

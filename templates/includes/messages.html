@@ -1,13 +1,69 @@
 {% if messages %}
-  <div class="mb-4 space-y-2">
+  <div id="toast-messages" class="fixed top-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col gap-2" aria-live="polite" aria-atomic="true">
     {% for message in messages %}
-      <div role="alert" class="rounded-lg border px-4 py-3 text-sm
-        {% if message.level_tag == 'success' %}border-green-200 bg-green-50 text-green-800
-        {% elif message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-800
-        {% elif message.level_tag == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
-        {% else %}border-blue-200 bg-blue-50 text-blue-800{% endif %}">
-        {{ message }}
+      <div
+        role="alert"
+        data-toast
+        data-duration="5000"
+        class="relative overflow-hidden rounded-lg border px-4 py-3.5 text-sm shadow-lg transition-all duration-300
+          {% if message.level_tag == 'success' %}border-green-200 bg-green-50 text-green-800
+          {% elif message.level_tag == 'error' %}border-red-200 bg-red-50 text-red-800
+          {% elif message.level_tag == 'warning' %}border-amber-200 bg-amber-50 text-amber-800
+          {% else %}border-blue-200 bg-blue-50 text-blue-800{% endif %}"
+      >
+        <div class="flex items-center justify-between gap-3">
+          <span>{{ message }}</span>
+          <button
+            type="button"
+            data-toast-ok
+            class="shrink-0 rounded border border-current bg-white/80 px-2.5 py-1 text-xs font-semibold hover:bg-white"
+          >
+            OK
+          </button>
+        </div>
+
+        <div class="absolute inset-x-0 bottom-0 h-1 bg-black/10">
+          <div
+            data-toast-bar
+            class="ml-auto h-full w-full origin-right bg-current"
+            style="animation: toastShrink 5000ms linear forwards;"
+          ></div>
+        </div>
       </div>
     {% endfor %}
   </div>
+
+  <style>
+    @keyframes toastShrink {
+      from { transform: scaleX(1); }
+      to { transform: scaleX(0); }
+    }
+  </style>
+
+  <script>
+    (function () {
+      document.querySelectorAll("[data-toast]").forEach((toast) => {
+        const bar = toast.querySelector("[data-toast-bar]");
+        const okBtn = toast.querySelector("[data-toast-ok]");
+        let done = false;
+
+        const dismiss = () => {
+          if (done) return;
+          done = true;
+          toast.classList.add("opacity-0", "-translate-y-2", "pointer-events-none");
+          setTimeout(() => toast.remove(), 300);
+        };
+
+        okBtn?.addEventListener("click", dismiss);
+        bar?.addEventListener("animationend", dismiss);
+
+        toast.addEventListener("mouseenter", () => {
+          if (bar) bar.style.animationPlayState = "paused";
+        });
+        toast.addEventListener("mouseleave", () => {
+          if (bar) bar.style.animationPlayState = "running";
+        });
+      });
+    })();
+  </script>
 {% endif %}

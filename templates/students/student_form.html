@@ -30,6 +30,9 @@
     font-weight: 350;
     color: #0f172a;
   }
+  .student-form-card .profile-image-label {
+    font-weight: 700;
+  }
   .student-form-card input[type="text"],
   .student-form-card input[type="email"],
   .student-form-card input[type="number"],
@@ -66,19 +69,47 @@
     font-size: 13px;
   }
   .field-error { color: #b91c1c; font-size: 13px; margin: 4px 0 0; }
-  .current-avatar {
+  .file-picker-row {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 10px;
-    font-size: 13px;
-    color: #475569;
+    gap: 8px;
   }
-  .current-avatar img {
-    width: 48px;
-    height: 48px;
-    border-radius: 9999px;
-    object-fit: cover;
-    border: 1px solid #cbd5e1;
+  .btn-choose-file {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 28px;
+    padding: 2px 8px;
+    background: #efefef;
+    color: #000;
+    border: 1px solid #767676;
+    border-radius: 2px;
+    font-size: 13.333px;
+    font-weight: 400;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-choose-file:hover {
+    background: #e5e5e5;
+  }
+  .btn-choose-file:active {
+    background: #d6d6d6;
+  }
+  .file-url-link {
+    font-size: 14px;
+    font-weight: 500;
+    color: #2563eb;
+    text-decoration: underline;
+    word-break: break-all;
+  }
+  .file-status-text {
+    font-size: 14px;
+    font-weight: 400;
+    color: #1e293b;
+  }
+  .file-input-hidden {
+    display: none;
   }
   .form-actions {
     display: flex;
@@ -144,13 +175,42 @@
     {% include "includes/form_field.html" with field=form.date_of_birth %}
     {% include "includes/form_field.html" with field=form.phone %}
 
-    {% if form.instance.profile_image %}
-      <div class="current-avatar">
-        <img src="{{ form.instance.profile_image.url }}" alt="{{ form.instance.full_name }}">
-        <span>Current profile image</span>
+    <div>
+      <label for="{{ form.profile_image.id_for_label }}" class="profile-image-label">
+        {{ form.profile_image.label }}
+      </label>
+
+      <div class="file-picker-row">
+        <label for="{{ form.profile_image.id_for_label }}" class="btn-choose-file">
+          Choose File
+        </label>
+
+        <div class="file-input-hidden">
+          {{ form.profile_image }}
+        </div>
+
+        {% if form.instance.pk and form.instance.profile_image %}
+          <a
+            id="profile-image-link"
+            href="{{ form.instance.profile_image.url }}"
+            target="_blank"
+            rel="noopener"
+            class="file-url-link"
+          >
+            {{ form.instance.profile_image.url }}
+          </a>
+          <span id="profile-image-pending" class="file-status-text file-input-hidden"></span>
+        {% else %}
+          <span id="profile-image-pending" class="file-status-text">
+            No file chosen
+          </span>
+        {% endif %}
       </div>
-    {% endif %}
-    {% include "includes/form_field.html" with field=form.profile_image %}
+
+      {% if form.profile_image.errors %}
+        <p class="field-error">{{ form.profile_image.errors|join:", " }}</p>
+      {% endif %}
+    </div>
 
     {% include "includes/form_field.html" with field=form.is_active %}
 
@@ -164,4 +224,27 @@
     </div>
   </form>
 </div>
+
+<script>
+  (function () {
+    const input = document.getElementById("{{ form.profile_image.id_for_label }}");
+    const link = document.getElementById("profile-image-link");
+    const pending = document.getElementById("profile-image-pending");
+    if (!input || !pending) return;
+
+    input.addEventListener("change", function () {
+      if (input.files && input.files.length > 0) {
+        pending.textContent = input.files[0].name;
+        pending.classList.remove("file-input-hidden");
+        if (link) link.classList.add("file-input-hidden");
+      } else {
+        pending.textContent = "No file chosen";
+        if (link) {
+          pending.classList.add("file-input-hidden");
+          link.classList.remove("file-input-hidden");
+        }
+      }
+    });
+  })();
+</script>
 {% endblock %}

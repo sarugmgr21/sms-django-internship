@@ -13,6 +13,15 @@ class StudentSearchForm(forms.Form):
         ("active", "Active"),
         ("inactive", "Inactive"),
     ]
+    SORT_CHOICES = [
+        ("", "Default order"),
+        ("name", "Name (A-Z)"),
+        ("-name", "Name (Z-A)"),
+        ("roll", "Roll number (asc)"),
+        ("-roll", "Roll number (desc)"),
+        ("newest", "Newest first"),
+        ("oldest", "Oldest first"),
+    ]
 
     q = forms.CharField(
         required=False,
@@ -28,6 +37,11 @@ class StudentSearchForm(forms.Form):
     )
     status = forms.ChoiceField(
         choices=STATUS_CHOICES,
+        required=False,
+        widget=forms.Select(),
+    )
+    sort = forms.ChoiceField(
+        choices=SORT_CHOICES,
         required=False,
         widget=forms.Select(),
     )
@@ -71,6 +85,8 @@ class StudentForm(forms.ModelForm):
 
     def clean_email(self):
         email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            return email
         qs = Student.objects.filter(email__iexact=email)
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
@@ -80,6 +96,8 @@ class StudentForm(forms.ModelForm):
 
     def clean_roll_number(self):
         roll = (self.cleaned_data.get("roll_number") or "").strip()
+        if not roll:
+            return roll
         qs = Student.objects.filter(roll_number__iexact=roll)
         if self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)
