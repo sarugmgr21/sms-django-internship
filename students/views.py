@@ -18,11 +18,15 @@ SORT_OPTIONS = {
 
 
 def student_list(request):
-    form = StudentSearchForm(request.GET or None)  # GET form: no CSRF token needed
+    form = (
+        StudentSearchForm(initial={"sort": "name"})
+        if not request.GET
+        else StudentSearchForm(request.GET)
+    )
     students = Student.objects.select_related("department")
     sort = "name"
 
-    if form.is_valid():
+    if request.GET and form.is_valid():
         data = form.cleaned_data
         q = data.get("q")
         department = data.get("department")

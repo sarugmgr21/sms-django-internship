@@ -108,6 +108,7 @@
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
   th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
+  th:last-child, td:last-child { padding-right: 20px; }
 
   .sort-link {
     display: inline-flex;
@@ -120,11 +121,15 @@
   .sort-icon {
     width: 20px;
     height: 18px;
-    color: #2563eb;
+    color: #64748b;
+    opacity: 0.65;
     flex-shrink: 0;
+    transition: color 0.15s ease, opacity 0.15s ease;
   }
+  .sort-link.is-active .sort-icon,
   .sort-link:hover .sort-icon {
-    color: #1d4ed8;
+    color: #2563eb;
+    opacity: 1;
   }
 
   .avatar-box { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; font-weight: 600; }
@@ -192,7 +197,8 @@
         <tr>
           <th>Profile</th>
           <th>
-            <a href="?{{ filter_querystring }}sort={% if sort == 'name' %}-name{% else %}name{% endif %}" class="sort-link">
+            <a href="?{{ filter_querystring }}sort={% if sort == 'name' %}-name{% else %}name{% endif %}"
+               class="sort-link {% if sort == 'name' or sort == '-name' %}is-active{% endif %}">
               <span>Full Name</span>
               <svg class="sort-icon" viewBox="0 0 24 20" fill="none" aria-hidden="true">
                 {% if sort == '-name' %}
@@ -209,7 +215,8 @@
           </th>
           <th>Email</th>
           <th>
-            <a href="?{{ filter_querystring }}sort={% if sort == 'roll' %}-roll{% else %}roll{% endif %}" class="sort-link">
+            <a href="?{{ filter_querystring }}sort={% if sort == 'roll' %}-roll{% else %}roll{% endif %}"
+               class="sort-link {% if sort == 'roll' or sort == '-roll' %}is-active{% endif %}">
               <span>Roll Number</span>
               <svg class="sort-icon" viewBox="0 0 24 20" fill="none" aria-hidden="true">
                 {% if sort == '-roll' %}
