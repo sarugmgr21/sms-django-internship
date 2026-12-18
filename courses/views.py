@@ -10,11 +10,15 @@ from .models import Course, Enrollment
 
 ITEMS_PER_PAGE = 10
 COURSE_SORT_OPTIONS = {
-    "title": "title",
     "code": "code",
+    "-code": "-code",
+    "title": "title",
+    "-title": "-title",
     "credits": "-credit_hours",
-    "newest": "-id",
+    "-credits": "credit_hours",
     "popular": "-enrollment_count",
+    "-popular": "enrollment_count",
+    "newest": "-id",
 }
 
 
@@ -51,6 +55,10 @@ def course_list(request):
     params.pop("page", None)
     querystring = params.urlencode()
 
+    params_no_sort = params.copy()
+    params_no_sort.pop("sort", None)
+    querystring_no_sort = params_no_sort.urlencode()
+
     context = {
         "courses": page_obj,
         "page_obj": page_obj,
@@ -62,12 +70,17 @@ def course_list(request):
         "sort": sort,
         "sort_options": [
             ("code", "Code (A-Z)"),
+            ("-code", "Code (Z-A)"),
             ("title", "Title (A-Z)"),
+            ("-title", "Title (Z-A)"),
             ("credits", "Credits (High-Low)"),
+            ("-credits", "Credits (Low-High)"),
             ("popular", "Most Popular"),
+            ("-popular", "Least Popular"),
             ("newest", "Newest first"),
         ],
         "querystring": f"{querystring}&" if querystring else "",
+        "querystring_no_sort": f"{querystring_no_sort}&" if querystring_no_sort else "",
     }
     return render(request, "courses/course_list.html", context)
 

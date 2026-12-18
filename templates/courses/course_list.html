@@ -86,6 +86,19 @@
   th, td { padding: 10px 12px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
   th { background: #f1f5f9; color: #0f172a; font-weight: 600; }
 
+  .sort-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    color: #0f172a;
+    text-decoration: none;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .sort-link:hover { color: #4f46e5; text-decoration: underline; }
+  .sort-link.is-active { color: #4f46e5; }
+  .sort-indicator { font-size: 11px; line-height: 1; }
+
   .action-link { color: #2563eb; font-weight: 500; text-decoration: none; white-space: nowrap; }
   .action-link:hover { color: #1d4ed8; text-decoration: underline; }
   .action-edit { color: #0f172a; font-weight: 500; text-decoration: none; white-space: nowrap; }
@@ -127,11 +140,35 @@
     <table>
       <thead>
         <tr>
-          <th>Code</th>
-          <th>Title</th>
+          <th>
+            <a href="?{{ querystring_no_sort }}sort={% if sort == 'code' %}-code{% else %}code{% endif %}"
+               class="sort-link {% if sort == 'code' or sort == '-code' %}is-active{% endif %}">
+              Code
+              <span class="sort-indicator">{% if sort == 'code' %}▲{% elif sort == '-code' %}▼{% else %}⇅{% endif %}</span>
+            </a>
+          </th>
+          <th>
+            <a href="?{{ querystring_no_sort }}sort={% if sort == 'title' %}-title{% else %}title{% endif %}"
+               class="sort-link {% if sort == 'title' or sort == '-title' %}is-active{% endif %}">
+              Title
+              <span class="sort-indicator">{% if sort == 'title' %}▲{% elif sort == '-title' %}▼{% else %}⇅{% endif %}</span>
+            </a>
+          </th>
           <th>Department</th>
-          <th>Credits</th>
-          <th>Enrollments</th>
+          <th>
+            <a href="?{{ querystring_no_sort }}sort={% if sort == 'credits' %}-credits{% else %}credits{% endif %}"
+               class="sort-link {% if sort == 'credits' or sort == '-credits' %}is-active{% endif %}">
+              Credits
+              <span class="sort-indicator">{% if sort == 'credits' %}▼{% elif sort == '-credits' %}▲{% else %}⇅{% endif %}</span>
+            </a>
+          </th>
+          <th>
+            <a href="?{{ querystring_no_sort }}sort={% if sort == 'popular' %}-popular{% else %}popular{% endif %}"
+               class="sort-link {% if sort == 'popular' or sort == '-popular' %}is-active{% endif %}">
+              Enrollments
+              <span class="sort-indicator">{% if sort == 'popular' %}▼{% elif sort == '-popular' %}▲{% else %}⇅{% endif %}</span>
+            </a>
+          </th>
           <th>Actions</th>
         </tr>
       </thead>
