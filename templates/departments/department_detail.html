@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ department.name }}{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl space-y-6">
+  <div class="flex flex-col gap-3 rounded-xl bg-white p-6 shadow sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h1 class="text-2xl font-semibold text-slate-900">
+        {{ department.name }} <span class="text-base font-normal text-slate-500">({{ department.code }})</span>
+      </h1>
+      <p class="mt-2 text-sm text-slate-600">
+        {{ department.description|default:"No description provided." }}
+      </p>
+    </div>
+    <div class="flex shrink-0 gap-2">
+      <a href="{% url 'departments:update' department.pk %}"
+         class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Edit
+      </a>
+      <a href="{% url 'departments:delete' department.pk %}"
+         class="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700">
+        Delete
+      </a>
+    </div>
+  </div>
+
+  <div class="grid gap-6 md:grid-cols-2">
+    <section class="rounded-xl bg-white p-6 shadow">
+      <h2 class="mb-4 text-lg font-semibold text-slate-900">Students ({{ students|length }})</h2>
+      {% if students %}
+        <ul class="divide-y divide-slate-200 text-sm">
+          {% for student in students %}
+            <li class="flex items-center justify-between py-2.5">
+              <a href="{% url 'students:detail' student.pk %}" class="font-medium text-indigo-600 hover:underline">
+                {{ student.full_name }}
+              </a>
+              <span class="text-slate-500">{{ student.roll_number }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-sm text-slate-500">No students assigned to this department.</p>
+      {% endif %}
+    </section>
+
+    <section class="rounded-xl bg-white p-6 shadow">
+      <h2 class="mb-4 text-lg font-semibold text-slate-900">Courses ({{ courses|length }})</h2>
+      {% if courses %}
+        <ul class="divide-y divide-slate-200 text-sm">
+          {% for course in courses %}
+            <li class="flex items-center justify-between py-2.5">
+              <a href="{% url 'courses:detail' course.pk %}" class="font-medium text-indigo-600 hover:underline">
+                {{ course.code }} — {{ course.title }}
+              </a>
+              <span class="text-slate-500">{{ course.credit_hours }} cr</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-sm text-slate-500">No courses in this department.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <div>
+    <a href="{% url 'departments:list' %}" class="text-sm font-medium text-indigo-600 hover:underline">
+      &larr; Back to Departments
+    </a>
+  </div>
+</div>
+{% endblock %}

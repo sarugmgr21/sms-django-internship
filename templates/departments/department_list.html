@@ -63,6 +63,32 @@
   .dept-desc {
     margin-bottom: 14px !important;
   }
+  .dept-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .dept-actions a { text-decoration: none; }
+  .dept-actions a:hover { text-decoration: underline; }
+  .link-view { color: #2563eb; }
+  .link-edit { color: #334155; }
+  .link-delete { color: #dc2626; margin-left: auto; }
+  .dept-empty {
+    grid-column: 1 / -1;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+    padding: 32px;
+    text-align: center;
+    background: #fff;
+    color: #475569;
+    font-size: 14px;
+  }
+  .dept-empty a { color: #2563eb; font-weight: 600; text-decoration: none; }
+  .dept-empty a:hover { text-decoration: underline; }
 </style>
 
 <div class="dept-wrap">
@@ -74,15 +100,27 @@
   <div class="dept-grid">
     {% for dept in departments %}
       <article class="dept-card">
-        <h2>{{ dept.name }} ({{ dept.code }})</h2>
-        <p class="dept-desc">{{ dept.description|truncatewords:25 }}</p>
+        <h2>
+          <a href="{% url 'departments:detail' dept.pk %}" style="color: inherit; text-decoration: none;">
+            {{ dept.name }} ({{ dept.code }})
+          </a>
+        </h2>
+        <p class="dept-desc">{{ dept.description|default:"No description provided."|truncatewords:25 }}</p>
         <p class="dept-meta">
           Students: <strong>{{ dept.student_count }}</strong> |
           Courses: <strong>{{ dept.course_count }}</strong>
         </p>
+        <div class="dept-actions">
+          <a href="{% url 'departments:detail' dept.pk %}" class="link-view">View</a>
+          <a href="{% url 'departments:update' dept.pk %}" class="link-edit">Edit</a>
+          <a href="{% url 'departments:delete' dept.pk %}" class="link-delete">Delete</a>
+        </div>
       </article>
     {% empty %}
-      <p>No departments available.</p>
+      <div class="dept-empty">
+        No departments available.
+        <a href="{% url 'departments:create' %}">Add the first department</a>.
+      </div>
     {% endfor %}
   </div>
 </div>
