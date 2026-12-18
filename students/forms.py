@@ -66,9 +66,28 @@ class StudentForm(forms.ModelForm):
             "is_active": "Active student",
         }
 
+    def clean_full_name(self):
+        return (self.cleaned_data.get("full_name") or "").strip()
+
     def clean_email(self):
-        email = self.cleaned_data.get("email")
-        return email.lower() if email else email
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        qs = Student.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("A student with this email already exists.")
+        return email
+
+    def clean_roll_number(self):
+        roll = (self.cleaned_data.get("roll_number") or "").strip()
+        qs = Student.objects.filter(roll_number__iexact=roll)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError(
+                "A student with this roll number already exists."
+            )
+        return roll
 
     def clean_date_of_birth(self):
         dob = self.cleaned_data.get("date_of_birth")

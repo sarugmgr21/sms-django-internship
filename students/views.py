@@ -1,3 +1,4 @@
+from django.contrib import messages
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
 
@@ -50,7 +51,8 @@ def student_create(request):
     if request.method == "POST":
         form = StudentForm(request.POST, request.FILES)  # request.FILES for the image
         if form.is_valid():
-            form.save()
+            student = form.save()
+            messages.success(request, f"Student {student.full_name} was added.")
             return redirect("students:list")
     else:
         form = StudentForm()
@@ -64,9 +66,24 @@ def student_update(request, pk):
     if request.method == "POST":
         form = StudentForm(request.POST, request.FILES, instance=student)
         if form.is_valid():
-            form.save()
+            student = form.save()
+            messages.success(request, f"Student {student.full_name} was updated.")
             return redirect("students:detail", pk=student.pk)
     else:
         form = StudentForm(instance=student)  # pre-filled with current values
     context = {"form": form, "student": student, "title": "Edit Student"}
     return render(request, "students/student_form.html", context)
+
+
+def student_delete(request, pk):
+    student = get_object_or_404(Student, pk=pk)
+    if request.method == "POST":
+        name = student.full_name
+        student.delete()
+        messages.success(request, f"Student {name} was deleted.")
+        return redirect("students:list")
+    context = {
+        "student": student,
+        "enrollment_count": student.enrollments.count(),
+    }
+    return render(request, "students/student_confirm_delete.html", context)
