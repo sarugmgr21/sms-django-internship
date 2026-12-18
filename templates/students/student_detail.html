@@ -1,14 +1,67 @@
 {% extends "base.html" %}
-{% block title %}{{ student.full_name }}{% endblock %}
+{% block title %}{{ student.full_name }} - Student Details{% endblock %}
 {% block content %}
 <style>
   .detail-wrap { max-width: 960px; margin: 0 auto; display: grid; gap: 18px; }
-  .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; background: #fff; }
+  .page-heading { margin: 0; font-size: 26px; font-weight: 600; color: #0f172a; }
+  .card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 18px 20px; background: #fff; }
+  .card > p { margin: 0 0 6px 0; }
+  .card > p:last-child { margin-bottom: 0; }
   .header-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
   .profile-row { display: flex; align-items: center; gap: 14px; }
-  .large-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; font-size: 24px; font-weight: 700; }
-  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .large-avatar { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; display: inline-flex; align-items: center; justify-content: center; background: #e2e8f0; font-size: 24px; font-weight: 600; }
+  .student-name { margin: 0 0 4px 0; font-size: 24px; font-weight: 600; color: #0f172a; }
+  .section-title {
+    margin: 0 0 14px 0;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 18px;
+    font-weight: 650;
+    color: #020617;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .section-header .section-title {
+    margin: 0;
+    padding-bottom: 0;
+    border-bottom: none;
+  }
+  .card strong,
+  .info-grid strong {
+    font-weight: 640;
+    color: #000000;
+  }
+  .card p,
+  .info-grid p {
+    font-weight: 400;
+    color: #334155;
+  }
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+  .info-grid p { margin: 0; }
+  .blue-link {
+    color: #2563eb;
+    font-weight: 500;
+    text-decoration: none;
+  }
+  .blue-link:hover {
+    color: #1d4ed8;
+    text-decoration: underline;
+  }
+  .link-sep { color: #94a3b8; margin: 0 4px; }
+  .dept-link {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; }
   th, td { padding: 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }
   th { background: #f8fafc; }
   .status-badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: #e2e8f0; color: #1e293b; }
@@ -18,6 +71,8 @@
 </style>
 
 <div class="detail-wrap">
+  <h1 class="page-heading">Student Details</h1>
+
   <div class="card header-row">
     <div class="profile-row">
       {% if student.profile_image %}
@@ -26,18 +81,19 @@
         <div class="large-avatar">{{ student.full_name|slice:":2"|upper }}</div>
       {% endif %}
       <div>
-        <h1>{{ student.full_name }}</h1>
-        <p>{{ student.roll_number }} &middot; {{ student.department.name }}</p>
+        <h2 class="student-name">{{ student.full_name }}</h2>
+        <p style="margin: 0;">{{ student.roll_number }} &middot; {{ student.department.name }}</p>
       </div>
     </div>
     <div>
-      <a href="{% url 'students:update' student.pk %}">Edit</a> |
-      <a href="{% url 'students:list' %}">Back to list</a>
+      <a href="{% url 'students:update' student.pk %}" class="blue-link">Edit</a>
+      <span class="link-sep">|</span>
+      <a href="{% url 'students:list' %}" class="blue-link">Back to list</a>
     </div>
   </div>
 
   <section class="card">
-    <h2>Personal Information</h2>
+    <h2 class="section-title">Personal Information</h2>
     <div class="info-grid">
       <p><strong>Full Name:</strong> {{ student.full_name }}</p>
       <p><strong>Email:</strong> {{ student.email }}</p>
@@ -50,17 +106,17 @@
   </section>
 
   <section class="card">
-    <h2>Department Details</h2>
+    <h2 class="section-title">Department Details</h2>
     <p><strong>Name:</strong> {{ student.department.name }}</p>
     <p><strong>Code:</strong> {{ student.department.code }}</p>
     <p><strong>Description:</strong> {{ student.department.description|default:"No description provided." }}</p>
-    <a href="{% url 'students:list' %}?department={{ student.department.pk }}">
+    {% comment %} <a href="{% url 'students:list' %}?department={{ student.department.pk }}" class="blue-link dept-link">
       View students in {{ student.department.name }}
-    </a>
+    </a> {% endcomment %}
   </section>
 
   <section class="card">
-    <h2>Enrolled Courses</h2>
+    <h2 class="section-title">Enrolled Courses</h2>
     <table>
       <thead>
         <tr>

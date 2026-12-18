@@ -1,3 +1,33 @@
-/* Project-specific styles that complement Tailwind */
-body { -webkit-font-smoothing: antialiased; }
-.table-row-hover:hover { background-color: #f8fafc; }
+body,
+main {
+  background-color: #f8fafc ; /* softer light gray */
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep tables, lists, cards, details, and forms white */
+table,
+thead,
+tbody,
+tr,
+th,
+td,
+.table-wrap,
+.dept-card,
+.form-card,
+.student-form-card,
+.detail-card,
+.card {
+  background-color: #ffffff;
+}
+
+.table-row-hover:hover,
+tbody tr:hover,
+tbody tr:hover td {
+  background-color: transparent;
+}
+
+#sidebar > p {
+  color: #000000;
+  font-weight: 600;
+  font-size: 16px;
+}

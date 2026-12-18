@@ -3,23 +3,79 @@
 {% block content %}
 <style>
   .dept-wrap { max-width: 1000px; margin: 0 auto; }
-  .dept-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+  .dept-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; flex-wrap: wrap; }
+  .dept-top h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.2;
+  }
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+    border: 1px solid #2563eb;
+    border-radius: 6px;
+    text-decoration: none;
+    background: #2563eb;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-primary:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+  }
   .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
-  .dept-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px; background: #fff; }
-  .dept-meta { margin-top: 10px; font-size: 13px; color: #334155; }
+  .dept-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 16px;
+    background: #fff;
+  }
+  .dept-card h2 {
+    margin: 0 0 10px 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 18px;
+    font-weight: 700;
+    color: #0f172a;
+  }
+  .dept-card p {
+    margin: 0;
+    font-size: 14px;
+    color: #475569;
+    line-height: 1.5;
+  }
+  .dept-meta {
+    margin-top: auto !important;
+    padding-top: 10px;
+    border-top: 1px solid #e2e8f0;
+    font-size: 13px;
+    color: #334155;
+  }
+  .dept-desc {
+    margin-bottom: 14px !important;
+  }
 </style>
 
 <div class="dept-wrap">
   <div class="dept-top">
     <h1>Departments</h1>
-    <a href="{% url 'departments:create' %}">Add Department</a>
+    <a href="{% url 'departments:create' %}" class="btn-primary">Add Department</a>
   </div>
 
   <div class="dept-grid">
     {% for dept in departments %}
       <article class="dept-card">
         <h2>{{ dept.name }} ({{ dept.code }})</h2>
-        <p>{{ dept.description|truncatewords:25 }}</p>
+        <p class="dept-desc">{{ dept.description|truncatewords:25 }}</p>
         <p class="dept-meta">
           Students: <strong>{{ dept.student_count }}</strong> |
           Courses: <strong>{{ dept.course_count }}</strong>
