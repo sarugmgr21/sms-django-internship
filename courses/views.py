@@ -152,10 +152,28 @@ def enrollment_list(request):
     enrollments = Enrollment.objects.select_related(
         "student", "course", "course__department"
     ).order_by("-enrolled_at", "id")
+
+    paginator = Paginator(enrollments, ITEMS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    page_range = list(
+        paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
+    )
+
+    params = request.GET.copy()
+    params.pop("page", None)
+    querystring = params.urlencode()
+
+    context = {
+        "enrollments": page_obj,
+        "page_obj": page_obj,
+        "page_range": page_range,
+        "total_enrollments": paginator.count,
+        "querystring": f"{querystring}&" if querystring else "",
+    }
     return render(
         request,
         "courses/enrollment_list.html",
-        {"enrollments": enrollments},
+        context,
     )
 
 
