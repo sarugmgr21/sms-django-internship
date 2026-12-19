@@ -50,9 +50,12 @@
               {% endif %}
             </td>
             <td class="px-4 py-3 text-slate-700">{{ enrollment.enrolled_at|date:"Y-m-d" }}</td>
-            <td class="whitespace-nowrap px-4 py-3 text-right space-x-3">
-              <a href="{% url 'courses:enrollment_update' enrollment.pk %}" class="text-slate-700 hover:underline">Edit</a>
-              <a href="{% url 'courses:enrollment_delete' enrollment.pk %}" class="text-red-600 hover:underline">Delete</a>
+            <td class="whitespace-nowrap px-4 py-3 text-right text-sm">
+              <div class="inline-flex items-center gap-1.5">
+                <a href="{% url 'courses:enrollment_update' enrollment.pk %}" class="font-medium text-slate-900 hover:text-black hover:underline">Edit</a>
+                <span class="text-slate-300">|</span>
+                <a href="{% url 'courses:enrollment_delete' enrollment.pk %}" class="font-medium text-red-700 hover:text-red-900 hover:underline">Delete</a>
+              </div>
             </td>
           </tr>
         {% empty %}
