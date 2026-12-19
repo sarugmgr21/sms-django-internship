@@ -218,15 +218,13 @@
             <a href="?{{ filter_querystring }}sort={% if sort == 'roll' %}-roll{% else %}roll{% endif %}"
                class="sort-link {% if sort == 'roll' or sort == '-roll' %}is-active{% endif %}">
               <span>Roll Number</span>
-              <svg class="sort-icon" viewBox="0 0 24 20" fill="none" aria-hidden="true">
+              <svg class="sort-icon" viewBox="0 0 16 20" fill="none" aria-hidden="true">
                 {% if sort == '-roll' %}
-                  <path d="M5 17V3M5 3L2 6M5 3L8 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
-                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
+                  <path d="M8 17V3M8 3L4.5 6.5M8 3L11.5 6.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                {% elif sort == 'roll' %}
+                  <path d="M8 3V17M8 17L4.5 13.5M8 17L11.5 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
                 {% else %}
-                  <path d="M5 3V17M5 17L2 14M5 17L8 14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-                  <text x="11.5" y="8" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">A</text>
-                  <text x="11.5" y="17.5" fill="currentColor" font-size="7.5" font-weight="700" font-family="system-ui, sans-serif">Z</text>
+                  <path d="M8 3V17M8 3L5.5 5.5M8 17L10.5 14.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                 {% endif %}
               </svg>
             </a>

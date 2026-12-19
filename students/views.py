@@ -1,130 +1,153 @@
 from django.contrib import messages
-from django.core.paginator import Paginator
+from django.contrib.messages.views import SuccessMessageMixin
 from django.db.models import Q
-from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse, reverse_lazy
+from django.views.generic import (
+    CreateView,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
+)
 
 from .forms import StudentForm, StudentSearchForm
 from .models import Student
 
-ITEMS_PER_PAGE = 10
 SORT_OPTIONS = {
     "name": "full_name",
     "-name": "-full_name",
-    "newest": "-id",
-    "oldest": "id",
+    "newest": "-joined_at",
+    "oldest": "joined_at",
     "roll": "roll_number",
     "-roll": "-roll_number",
 }
 
 
-def student_list(request):
-    form = (
-        StudentSearchForm(initial={"sort": "name"})
-        if not request.GET
-        else StudentSearchForm(request.GET)
-    )
-    students = Student.objects.select_related("department")
-    sort = "name"
+class StudentListView(ListView):
+    model = Student
+    template_name = "students/student_list.html"
+    context_object_name = "students"
+    paginate_by = 10
 
-    if request.GET and form.is_valid():
-        data = form.cleaned_data
-        q = data.get("q")
-        department = data.get("department")
-        status = data.get("status")
-        selected_sort = data.get("sort") or "name"
-        if selected_sort in SORT_OPTIONS:
-            sort = selected_sort
+    def get_queryset(self):
+        self.form = (
+            StudentSearchForm(initial={"sort": "name"})
+            if not self.request.GET
+            else StudentSearchForm(self.request.GET)
+        )
+        queryset = Student.objects.select_related("department")
+        sort = "name"
 
-        if q:
-            students = students.filter(
-                Q(full_name__icontains=q)
-                | Q(email__icontains=q)
-                | Q(roll_number__icontains=q)
-            )
-        if department:
-            students = students.filter(department=department)
-        if status == "active":
-            students = students.filter(is_active=True)
-        elif status == "inactive":
-            students = students.filter(is_active=False)
+        if self.request.GET and self.form.is_valid():
+            data = self.form.cleaned_data
+            q = data.get("q")
+            department = data.get("department")
+            status = data.get("status")
+            selected_sort = data.get("sort") or "name"
+            if selected_sort in SORT_OPTIONS:
+                sort = selected_sort
 
-    students = students.order_by(SORT_OPTIONS[sort], "id")
+            if q:
+                queryset = queryset.filter(
+                    Q(full_name__icontains=q)
+                    | Q(email__icontains=q)
+                    | Q(roll_number__icontains=q)
+                )
+            if department:
+                queryset = queryset.filter(department=department)
+            if status == "active":
+                queryset = queryset.filter(is_active=True)
+            elif status == "inactive":
+                queryset = queryset.filter(is_active=False)
 
-    paginator = Paginator(students, ITEMS_PER_PAGE)
-    page_obj = paginator.get_page(request.GET.get("page"))
-    page_range = list(
-        paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
-    )
+        self.sort = sort
+        return queryset.order_by(SORT_OPTIONS[self.sort], "id")
 
-    params = request.GET.copy()
-    params.pop("page", None)
-    querystring = params.urlencode()
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        page_obj = context["page_obj"]
+        paginator = context["paginator"]
 
-    filter_params = request.GET.copy()
-    filter_params.pop("page", None)
-    filter_params.pop("sort", None)
-    filter_qs = filter_params.urlencode()
+        params = self.request.GET.copy()
+        params.pop("page", None)
+        querystring = params.urlencode()
 
-    context = {
-        "students": page_obj,
-        "page_obj": page_obj,
-        "page_range": page_range,
-        "total_students": paginator.count,
-        "form": form,
-        "sort": sort,
-        "querystring": f"{querystring}&" if querystring else "",
-        "filter_querystring": f"{filter_qs}&" if filter_qs else "",
-    }
-    return render(request, "students/student_list.html", context)
+        filter_params = self.request.GET.copy()
+        filter_params.pop("page", None)
+        filter_params.pop("sort", None)
+        filter_qs = filter_params.urlencode()
 
-
-def student_detail(request, pk):
-    student = get_object_or_404(Student.objects.select_related("department"), pk=pk)
-    enrollments = student.enrollments.select_related("course")
-    context = {
-        "student": student,
-        "enrollments": enrollments,
-    }
-    return render(request, "students/student_detail.html", context)
+        context.update(
+            form=self.form,
+            total_students=paginator.count,
+            querystring=f"{querystring}&" if querystring else "",
+            filter_querystring=f"{filter_qs}&" if filter_qs else "",
+            page_range=list(
+                paginator.get_elided_page_range(
+                    page_obj.number, on_each_side=2, on_ends=1
+                )
+            ),
+            sort=self.sort,
+        )
+        return context
 
 
-def student_create(request):
-    if request.method == "POST":
-        form = StudentForm(request.POST, request.FILES)  # request.FILES for the image
-        if form.is_valid():
-            student = form.save()
-            messages.success(request, f"Student {student.full_name} was added.")
-            return redirect("students:list")
-    else:
-        form = StudentForm()
-    return render(
-        request, "students/student_form.html", {"form": form, "title": "Add Student"}
-    )
+class StudentDetailView(DetailView):
+    model = Student
+    template_name = "students/student_detail.html"
+    context_object_name = "student"
+
+    def get_queryset(self):
+        return Student.objects.select_related("department")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["enrollments"] = self.object.enrollments.select_related("course")
+        return context
 
 
-def student_update(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    if request.method == "POST":
-        form = StudentForm(request.POST, request.FILES, instance=student)
-        if form.is_valid():
-            student = form.save()
-            messages.success(request, f"Student {student.full_name} was updated.")
-            return redirect("students:detail", pk=student.pk)
-    else:
-        form = StudentForm(instance=student)  # pre-filled with current values
-    context = {"form": form, "student": student, "title": "Edit Student"}
-    return render(request, "students/student_form.html", context)
+class StudentCreateView(SuccessMessageMixin, CreateView):
+    model = Student
+    form_class = StudentForm
+    template_name = "students/student_form.html"
+    success_url = reverse_lazy("students:list")
+    success_message = "Student %(full_name)s was added."
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = "Add Student"
+        return context
 
 
-def student_delete(request, pk):
-    student = get_object_or_404(Student, pk=pk)
-    if request.method == "POST":
-        name = student.full_name
-        student.delete()
-        messages.success(request, f"Student {name} was deleted.")
-        return redirect("students:list")
-    context = {
-        "student": student,
-        "enrollment_count": student.enrollments.count(),
-    }
-    return render(request, "students/student_confirm_delete.html", context)
+class StudentUpdateView(SuccessMessageMixin, UpdateView):
+    model = Student
+    form_class = StudentForm
+    template_name = "students/student_form.html"
+    context_object_name = "student"
+    success_message = "Student %(full_name)s was updated."
+
+    def get_success_url(self):
+        return reverse("students:detail", kwargs={"pk": self.object.pk})
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["title"] = "Edit Student"
+        return context
+
+
+class StudentDeleteView(DeleteView):
+    model = Student
+    template_name = "students/student_confirm_delete.html"
+    context_object_name = "student"
+    success_url = reverse_lazy("students:list")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["enrollment_count"] = self.object.enrollments.count()
+        return context
+
+    def form_valid(self, form):
+        student_name = self.object.full_name
+        response = super().form_valid(form)
+        messages.success(self.request, f"Student {student_name} was deleted.")
+        return response
