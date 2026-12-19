@@ -30,7 +30,25 @@
           <tr class="hover:bg-slate-50">
             <td class="px-4 py-3 font-medium text-slate-900">{{ enrollment.student.full_name }}</td>
             <td class="px-4 py-3 text-slate-700">{{ enrollment.course.code }} - {{ enrollment.course.title }}</td>
-            <td class="px-4 py-3 text-slate-700">{{ enrollment.get_status_display }}</td>
+            <td class="px-4 py-3">
+              {% if enrollment.status == "completed" %}
+                <span class="inline-flex items-center rounded-full bg-blue-100 px-3 py-1 text-xs font-semibold text-blue-700">
+                  {{ enrollment.get_status_display }}
+                </span>
+              {% elif enrollment.status == "enrolled" %}
+                <span class="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-700">
+                  {{ enrollment.get_status_display }}
+                </span>
+              {% elif enrollment.status == "dropped" %}
+                <span class="inline-flex items-center rounded-full bg-rose-100 px-3 py-1 text-xs font-semibold text-rose-700">
+                  {{ enrollment.get_status_display }}
+                </span>
+              {% else %}
+                <span class="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                  {{ enrollment.get_status_display }}
+                </span>
+              {% endif %}
+            </td>
             <td class="px-4 py-3 text-slate-700">{{ enrollment.enrolled_at|date:"Y-m-d" }}</td>
             <td class="whitespace-nowrap px-4 py-3 text-right space-x-3">
               <a href="{% url 'courses:enrollment_update' enrollment.pk %}" class="text-slate-700 hover:underline">Edit</a>
