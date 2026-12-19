@@ -1,10 +1,9 @@
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db import models
 
 from departments.models import Department
 from students.models import Student
-from django.db import models
-from django.db.models import Q
 
 from .models import Course, Enrollment
 
@@ -78,19 +77,3 @@ class EnrollmentForm(forms.ModelForm):
         self.fields["course"].queryset = Course.objects.select_related(
             "department"
         ).order_by("code")
-
-    def clean(self):
-        cleaned_data = super().clean()
-        student = cleaned_data.get("student")
-        course = cleaned_data.get("course")
-
-        if student and course:
-            qs = Enrollment.objects.filter(student=student, course=course)
-            if self.instance.pk:
-                qs = qs.exclude(pk=self.instance.pk)
-            if qs.exists():
-                raise ValidationError(
-                    "This student is already enrolled in this course."
-                )
-
-        return cleaned_data
